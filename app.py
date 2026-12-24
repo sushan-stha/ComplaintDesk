@@ -161,6 +161,8 @@ def admin_dashboard():
 @app.route("/submit")
 @login_required
 def submit_page():
+    if session.get("role") == "admin":
+        return redirect(url_for("admin_dashboard"))
     return render_template("submit.html")
 
 
@@ -253,6 +255,9 @@ def classify_preview():
 @app.route("/api/complaints", methods=["POST"])
 @login_required
 def submit_complaint():
+    if session.get("role") == "admin":
+        return jsonify({"error": "Admins cannot submit complaints"}), 403
+
     data = request.json
     db = get_db()
 

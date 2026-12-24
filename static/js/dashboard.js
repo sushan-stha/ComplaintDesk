@@ -43,8 +43,8 @@ function renderComplaints() {
     if (!filtered.length) {
         list.innerHTML = `<div class="empty-state">
             <div class="empty-icon">📭</div>
-            <p>No complaints found.</p>
-            ${currentFilter === "All" ? '<a href="/submit" class="btn btn-primary" style="margin-top:1rem;">Submit your first complaint</a>' : ''}
+            <p>${isAdminPage ? "No complaints to review yet." : "No complaints found."}</p>
+            ${!isAdminPage && currentFilter === "All" ? '<a href="/submit" class="btn btn-primary" style="margin-top:1rem;">Submit your first complaint</a>' : ''}
         </div>`;
         return;
     }
