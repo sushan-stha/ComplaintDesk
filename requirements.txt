@@ -1,0 +1,6 @@
+Flask
+PyMySQL
+cryptography
+python-dotenv
+textblob
+gunicorn

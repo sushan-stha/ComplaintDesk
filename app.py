@@ -8,6 +8,7 @@ Database: MySQL (via PyMySQL)
 import os
 import hashlib
 import re
+import secrets
 from functools import wraps
 from flask import Flask, render_template, request, jsonify, session, redirect, url_for, g
 
@@ -23,7 +24,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from classifier.classifier import classifier
 
 app = Flask(__name__)
-app.secret_key = os.urandom(32)
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 ADMIN_EMAIL = "admin@college.edu.np"
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
 if ADMIN_PASSWORD and len(ADMIN_PASSWORD) < 16:
