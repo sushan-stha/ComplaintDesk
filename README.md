@@ -104,13 +104,16 @@ set MYSQL_DB=complaintdesk
 
 You don't need to create the database or tables manually — `app.py` creates the `complaintdesk` database and all tables automatically on first run (via `database/schema.sql`).
 
-Set a strong administrator password with at least 16 characters in your ignored local `.env` file or your host's environment settings. Run `python app.py` to initialize the database and create/update the administrator account.
+Set an administrator password with at least 8 characters in your ignored local `.env` file or your host's environment settings. Run `python app.py` to initialize the database and create/update the administrator account.
 
 ```env
 ADMIN_PASSWORD=your-strong-admin-password
 ```
 
 Do not commit these values. The default administrator password has been removed; the administrator account is unavailable until `ADMIN_PASSWORD` is configured.
+
+### Deploy to Render
+Connect this repository to Render as a Blueprint; `render.yaml` configures a free Python web service, installs `requirements.txt`, initializes the schema, and starts Gunicorn. During Blueprint setup, provide `ADMIN_PASSWORD` and the `MYSQL_*` values for a MySQL database reachable from Render. Render does not provide a managed MySQL database, so use an external MySQL provider and credentials that can create the configured database and tables. Render generates and stores `SECRET_KEY` for the service.
 
 ### Step 5: Run the App
 ```bash

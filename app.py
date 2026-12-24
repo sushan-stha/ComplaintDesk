@@ -27,8 +27,8 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 ADMIN_EMAIL = "admin@college.edu.np"
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
-if ADMIN_PASSWORD and len(ADMIN_PASSWORD) < 16:
-    raise RuntimeError("ADMIN_PASSWORD must be at least 16 characters.")
+if ADMIN_PASSWORD and len(ADMIN_PASSWORD) < 8:
+    raise RuntimeError("ADMIN_PASSWORD must be at least 8 characters.")
 
 # ─── MySQL Configuration ──────────────────────────────────────────────────────
 # Override these via environment variables if your MySQL setup differs.
@@ -535,4 +535,4 @@ if __name__ == "__main__":
     print("👤 Set ADMIN_PASSWORD to bootstrap the administrator account.")
     print("👤 Student Login: ram@student.edu.np  / student123")
     print("=" * 50)
-    app.run(debug=True, port=5000)
+    app.run(host="0.0.0.0", debug=False, port=int(os.environ.get("PORT", 5000)))
