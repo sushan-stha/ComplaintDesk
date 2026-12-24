@@ -170,7 +170,7 @@ async function openModal(id) {
             ${logs.map(l => `
                 <div class="tl-item">
                     <div class="tl-dot"></div>
-                    <div><strong>${l.action}</strong> by ${l.performed_by}</div>
+                    <div><strong>${escHtml(l.action)}</strong> by ${escHtml(l.performed_by)}</div>
                     ${l.note ? `<div style="color:#555;margin-top:0.2rem;">${escHtml(l.note)}</div>` : ''}
                     <div class="tl-time">${timeAgo(l.created_at)}</div>
                 </div>

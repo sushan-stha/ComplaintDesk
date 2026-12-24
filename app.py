@@ -23,7 +23,11 @@ sys.path.insert(0, os.path.dirname(__file__))
 from classifier.classifier import classifier
 
 app = Flask(__name__)
-app.secret_key = "nepal_college_complaint_2024_secret"
+app.secret_key = os.urandom(32)
+ADMIN_EMAIL = "admin@college.edu.np"
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
+if ADMIN_PASSWORD and len(ADMIN_PASSWORD) < 16:
+    raise RuntimeError("ADMIN_PASSWORD must be at least 16 characters.")
 
 # ─── MySQL Configuration ──────────────────────────────────────────────────────
 # Override these via environment variables if your MySQL setup differs.
@@ -85,13 +89,13 @@ def init_db():
             if statement:
                 cur.execute(statement)
 
-        # Seed demo admin account
-        pw_hash = hashlib.sha256("admin123".encode()).hexdigest()
-        cur.execute(
-            "INSERT IGNORE INTO users (name, email, password_hash, role, department) "
-            "VALUES (%s,%s,%s,%s,%s)",
-            ("Admin", "admin@college.edu.np", pw_hash, "admin", "Administration")
-        )
+        if ADMIN_PASSWORD:
+            cur.execute(
+                """INSERT INTO users (name, email, password_hash, role, department)
+                   VALUES (%s,%s,%s,%s,%s)
+                   ON DUPLICATE KEY UPDATE password_hash=VALUES(password_hash), role='admin'""",
+                ("Admin", ADMIN_EMAIL, hash_password(ADMIN_PASSWORD), "admin", "Administration")
+            )
         # Seed demo student
         pw_hash2 = hashlib.sha256("student123".encode()).hexdigest()
         cur.execute(
@@ -172,6 +176,11 @@ def login():
         user = cur.fetchone()
 
     if not user:
+        return jsonify({"error": "Invalid email or password"}), 401
+
+    if user["email"] == ADMIN_EMAIL and (
+        not ADMIN_PASSWORD or user["password_hash"] != hash_password(ADMIN_PASSWORD)
+    ):
         return jsonify({"error": "Invalid email or password"}), 401
 
     session["user_id"] = user["id"]
@@ -440,6 +449,13 @@ def upvote(cid):
 def get_activity(cid):
     db = get_db()
     with db.cursor() as cur:
+        cur.execute("SELECT user_id, is_anonymous FROM complaints WHERE id = %s", (cid,))
+        complaint = cur.fetchone()
+        if not complaint or (
+            complaint["is_anonymous"] and session.get("role") != "admin"
+            and complaint["user_id"] != session["user_id"]
+        ):
+            return jsonify({"error": "Complaint not found"}), 404
         cur.execute(
             "SELECT * FROM activity_log WHERE complaint_id = %s ORDER BY created_at ASC", (cid,)
         )
@@ -515,7 +531,7 @@ if __name__ == "__main__":
     print("=" * 50)
     print(f"🗄️  MySQL DB:      {MYSQL_DB} @ {MYSQL_HOST}:{MYSQL_PORT}")
     print("🌐 Open: http://localhost:5000")
-    print("👤 Admin Login:   admin@college.edu.np / admin123")
+    print("👤 Set ADMIN_PASSWORD to bootstrap the administrator account.")
     print("👤 Student Login: ram@student.edu.np  / student123")
     print("=" * 50)
     app.run(debug=True, port=5000)
